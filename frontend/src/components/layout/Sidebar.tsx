@@ -134,7 +134,7 @@ export default function Sidebar({
   volunteerMode, onVolunteerModeChange, pendingVolunteerCoords, onVolunteerMarkCreated,
   onCitySelected,
 }: Props) {
-  const { user } = useAuthStore()
+  const { user, logout } = useAuthStore()
   const [selectedCity, setSelectedCity]       = useState('')
   const [cityInfo, setCityInfo]               = useState<CityInfo | null>(null)
   const fromField = useAddressInput(cityInfo)
@@ -234,29 +234,92 @@ export default function Sidebar({
   return (
     <aside className={sidebarClass}>
 
-      {/* ── Mobile drag handle ── */}
-      {isMobile && (
+      {/* ── Mobile drag handle (только для не-волонтёров) ── */}
+      {isMobile && user?.role !== 'volunteer' && (
+        <div style={{ flexShrink: 0 }}>
+          {/* Ручка */}
+          <div
+            onClick={onSheetToggle}
+            onTouchStart={onSheetHandleTouchStart}
+            onTouchEnd={onSheetHandleTouchEnd}
+            style={{
+              width: '100%', height: 44,
+              display: 'flex', flexDirection: 'column',
+              alignItems: 'center', justifyContent: 'center',
+              gap: 4, cursor: 'pointer', userSelect: 'none',
+            }}
+          >
+            <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--border)' }} />
+            <span style={{ fontSize: 11, color: 'var(--muted)', letterSpacing: '.04em' }}>
+              {sheetFull ? '▼ свернуть' : '▲ Меню'}
+            </span>
+          </div>
+
+          {/* Мобильная шапка — юзер + тема */}
+          {sheetFull && (
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 10,
+              padding: '10px 16px 12px',
+              borderBottom: '1px solid var(--border)',
+              background: 'var(--panel)',
+            }}>
+              {/* Аватар */}
+              <div style={{
+                width: 38, height: 38, borderRadius: '50%',
+                background: 'var(--green-soft)', border: '2.5px solid var(--green)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 15, fontWeight: 700, color: 'var(--green)', flexShrink: 0,
+              }}>
+                {user?.name?.[0]?.toUpperCase() ?? '?'}
+              </div>
+
+              {/* Имя + роль */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--txt)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user?.name}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 1 }}>
+                  Пользователь
+                </div>
+              </div>
+
+              {/* Кнопка темы */}
+              <button onClick={onThemeToggle} style={{
+                background: 'var(--surface)', border: '1.5px solid var(--border)',
+                borderRadius: 10, width: 36, height: 36, cursor: 'pointer',
+                fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                flexShrink: 0,
+              }}>
+                {theme === 'dark' ? '☀️' : '🌙'}
+              </button>
+
+              {/* Выйти */}
+              <button onClick={logout} style={{
+                background: 'var(--surface)', border: '1.5px solid var(--border)',
+                borderRadius: 10, height: 36, padding: '0 12px',
+                cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                color: 'var(--muted)', fontFamily: 'inherit', flexShrink: 0,
+              }}>
+                Выйти
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── Мини-ручка для волонтёра (только когда шторка открыта) ── */}
+      {isMobile && user?.role === 'volunteer' && sheetFull && (
         <div
           onClick={onSheetToggle}
           onTouchStart={onSheetHandleTouchStart}
           onTouchEnd={onSheetHandleTouchEnd}
           style={{
-            width: '100%',
-            height: 52,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 5,
-            cursor: 'pointer',
-            flexShrink: 0,
-            userSelect: 'none',
+            flexShrink: 0, width: '100%', height: 32,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'pointer', userSelect: 'none',
           }}
         >
-          <div style={{ width: 44, height: 4, borderRadius: 2, background: 'var(--muted)', opacity: .6 }} />
-          <span style={{ fontSize: 11, color: 'var(--muted)', letterSpacing: '.04em' }}>
-            {sheetFull ? '▼ свернуть' : '▲ Маршрут'}
-          </span>
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--border)' }} />
         </div>
       )}
 

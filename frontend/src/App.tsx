@@ -21,7 +21,7 @@ function useIsMobile() {
 }
 
 function App() {
-  const { user } = useAuthStore()
+  const { user, logout } = useAuthStore()
 
   const [profile, setProfile] = useState<ProfileType>(
     (user?.profile_type as ProfileType) ?? 'wheelchair'
@@ -112,6 +112,66 @@ function App() {
         onCitySelected={setSelectedCityInfo}
       />
 
+      {/* ── Фиксированная шапка волонтёра (мобильная) ── */}
+      {isMobile && user?.role === 'volunteer' && (
+        <div style={{
+          position: 'fixed',
+          top: 0, left: 0, right: 0,
+          zIndex: 600,
+          background: 'var(--panel)',
+          borderBottom: '1px solid var(--border)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '0 16px',
+          height: 56,
+        }}>
+          {/* Аватар */}
+          <div style={{
+            width: 36, height: 36, borderRadius: '50%',
+            background: 'var(--green-soft)', border: '2px solid var(--green)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 15, fontWeight: 700, color: 'var(--green)', flexShrink: 0,
+          }}>
+            {user.name?.[0]?.toUpperCase() ?? '?'}
+          </div>
+
+          {/* Имя + роль */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--txt)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {user.name}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--muted)' }}>Волонтёр</div>
+          </div>
+
+          {/* Тема */}
+          <button
+            onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+            style={{
+              background: 'var(--surface)', border: '1.5px solid var(--border)',
+              borderRadius: 10, width: 36, height: 36, cursor: 'pointer',
+              fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+
+          {/* Выйти */}
+          <button
+            onClick={logout}
+            style={{
+              background: 'var(--surface)', border: '1.5px solid var(--border)',
+              borderRadius: 10, height: 36, padding: '0 12px',
+              cursor: 'pointer', fontSize: 12, fontWeight: 600,
+              color: 'var(--muted)', fontFamily: 'inherit', flexShrink: 0,
+            }}
+          >
+            Выйти
+          </button>
+        </div>
+      )}
+
       <MapView
         profile={profile}
         route={route}
@@ -123,10 +183,85 @@ function App() {
         onVolunteerMapClick={(coords) => {
           setPendingVolunteerCoords(coords)
           setVolunteerMode(false)
-          if (isMobile) setSheetFull(true) // раскрываем панель чтобы показать форму
+          if (isMobile) setSheetFull(true)
         }}
         volunteerMarksKey={volunteerMarksKey}
       />
+
+      {/* ── Мобильная кнопка волонтёра ── */}
+      {isMobile && user?.role === 'volunteer' && !sheetFull && !volunteerMode && (
+        <button
+          onClick={() => {
+            setVolunteerMode(true)
+          }}
+          style={{
+            position: 'fixed',
+            bottom: 24,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 500,
+            background: 'var(--green)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 50,
+            padding: '16px 32px',
+            fontSize: 16,
+            fontWeight: 700,
+            fontFamily: 'inherit',
+            boxShadow: '0 4px 24px rgba(26,158,92,.5)',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <span style={{ fontSize: 20 }}>📍</span>
+          Отметить препятствие
+        </button>
+      )}
+
+      {/* ── Подсказка в режиме волонтёра ── */}
+      {isMobile && user?.role === 'volunteer' && volunteerMode && (
+        <div style={{
+          position: 'fixed',
+          bottom: 24,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 500,
+          background: 'rgba(0,0,0,0.75)',
+          color: '#fff',
+          borderRadius: 50,
+          padding: '14px 28px',
+          fontSize: 14,
+          fontWeight: 600,
+          fontFamily: 'inherit',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          whiteSpace: 'nowrap',
+          backdropFilter: 'blur(8px)',
+        }}>
+          <span>👆</span>
+          Нажмите на карту
+          <button
+            onClick={() => setVolunteerMode(false)}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              border: 'none',
+              borderRadius: 20,
+              color: '#fff',
+              padding: '4px 10px',
+              cursor: 'pointer',
+              fontSize: 12,
+              fontFamily: 'inherit',
+              marginLeft: 4,
+            }}
+          >
+            Отмена
+          </button>
+        </div>
+      )}
     </div>
   )
 }

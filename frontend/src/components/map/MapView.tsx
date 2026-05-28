@@ -5,6 +5,7 @@ import type { ProfileType, RouteResult, BarrierType } from '../../types'
 import type { CityInfo } from './CityFilter'
 import { marksStorage, UserMark } from '../../utils/storage'
 import { routesApi, marksApi } from '../../services/api'
+import { useAuthStore } from '../../store/useAuthStore'
 
 function escHtml(str: string): string {
   return str
@@ -54,6 +55,8 @@ const MARK_STYLE: Record<string, { icon: string; color: string }> = {
 }
 
 export default function MapView({ profile, route, theme, onThemeToggle, selectedCityInfo, sheetFull, volunteerMode, onVolunteerMapClick, volunteerMarksKey }: Props) {
+  const { user } = useAuthStore()
+  const isVolunteer = user?.role === 'volunteer'
   const mapRef          = useRef<L.Map | null>(null)
   const tileRef         = useRef<L.TileLayer | null>(null)
   const routeLayerRef   = useRef<L.Polyline | null>(null)
@@ -194,9 +197,9 @@ export default function MapView({ profile, route, theme, onThemeToggle, selected
     })
 
     // === Долгое нажатие через Leaflet contextmenu ===
-    // На мобиле contextmenu = долгий тап (Leaflet обрабатывает сам)
-    // На десктопе = правая кнопка мыши
+    // Только для обычных пользователей (не волонтёров)
     map.on('contextmenu', (e: L.LeafletMouseEvent) => {
+      if ((mapRef.current as any)._isVolunteer) return
       pendingLatlng.current = e.latlng
       setMarkDialog({ latlng: e.latlng, type: null })
       setMarkLabel('')
@@ -235,9 +238,10 @@ export default function MapView({ profile, route, theme, onThemeToggle, selected
   useEffect(() => {
     if (!mapRef.current) return
     ;(mapRef.current as any)._volunteerMode = volunteerMode
+    ;(mapRef.current as any)._isVolunteer = isVolunteer
     const container = mapRef.current.getContainer()
     container.style.cursor = volunteerMode ? 'crosshair' : ''
-  }, [volunteerMode])
+  }, [volunteerMode, isVolunteer])
 
   // === Загрузка волонтёрских меток с сервера ===
   useEffect(() => {
@@ -482,8 +486,8 @@ export default function MapView({ profile, route, theme, onThemeToggle, selected
         </button>
       )}
 
-      {/* ── Фильтр барьеров — top left ── */}
-      <div style={{
+      {/* ── Фильтр барьеров — top left (только для не-волонтёров) ── */}
+      {!isVolunteer && <div style={{
         position: 'absolute',
         top: 14, left: 14,
         zIndex: 1000,
@@ -548,10 +552,10 @@ export default function MapView({ profile, route, theme, onThemeToggle, selected
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
-      {/* ── Диалог добавления метки — по центру экрана ── */}
-      {markDialog && (
+      {/* ── Диалог добавления метки — только для не-волонтёров ── */}
+      {!isVolunteer && markDialog && (
         <div style={{
           position: 'absolute', inset: 0, zIndex: 2000,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
