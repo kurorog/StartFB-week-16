@@ -1,9 +1,11 @@
 import axios from 'axios'
 import { cacheStorage } from '../utils/storage'
 
-// В Docker фронтенд ходит на /v1 через nginx proxy
-// В локальной разработке (npm run dev) — тоже /v1 через vite proxy
-const API_BASE = '/v1'
+// В Docker / dev: фронтенд ходит на /v1 через nginx/vite proxy
+// В Vercel: VITE_API_URL указывает напрямую на Render backend
+const API_BASE = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL}/v1`
+  : '/v1'
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -16,7 +18,23 @@ const api = axios.create({
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('access_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  } else {
+    // Фоллбэк: берём из Zustand persist (на случай если setAuth не записал в localStorage)
+    try {
+      const stored = localStorage.getItem('dg-auth')
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        const fallback = parsed?.state?.accessToken
+        if (fallback) {
+          config.headers.Authorization = `Bearer ${fallback}`
+          // Восстанавливаем прямой ключ
+          localStorage.setItem('access_token', fallback)
+        }
+      }
+    } catch { /* ignore */ }
+  }
   return config
 })
 

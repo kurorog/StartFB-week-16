@@ -31,6 +31,7 @@ class MarkService:
         return result.scalars().all()
 
     async def create(self, body: MarkCreate, user_id: uuid.UUID) -> Mark:
+        from app.models.mark import MarkSource
         mark = Mark(
             user_id=user_id,
             location=from_shape(Point(body.lng, body.lat), srid=4326),
@@ -38,10 +39,11 @@ class MarkService:
             type=body.type,
             comment=body.comment,
             photo_url=body.photo_url,
-            source="user",
+            source=MarkSource.user,
         )
         self.db.add(mark)
         await self.db.flush()
+        await self.db.refresh(mark)
         return mark
 
     async def get_by_id(self, mark_id: str) -> Mark:

@@ -101,12 +101,16 @@ function App() {
         volunteerMode={volunteerMode}
         onVolunteerModeChange={(v) => {
           setVolunteerMode(v)
-          if (!v) setPendingVolunteerCoords(null)
+          if (!v) {
+            setPendingVolunteerCoords(null)
+            if (isMobile) setSheetFull(false) // закрываем шторку при отмене
+          }
         }}
         pendingVolunteerCoords={pendingVolunteerCoords}
         onVolunteerMarkCreated={() => {
           setVolunteerMode(false)
           setPendingVolunteerCoords(null)
+          setSheetFull(false) // закрываем шторку после сохранения метки
           setVolunteerMarksKey(k => k + 1) // перезагружаем метки на карте
         }}
         onCitySelected={setSelectedCityInfo}
@@ -216,7 +220,7 @@ function App() {
             whiteSpace: 'nowrap',
           }}
         >
-          <span style={{ fontSize: 20 }}>📍</span>
+          <span style={{ fontSize: 20 }}>⚠️</span>
           Отметить препятствие
         </button>
       )}

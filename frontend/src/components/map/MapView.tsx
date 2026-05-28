@@ -441,6 +441,7 @@ export default function MapView({ profile, route, theme, onThemeToggle, selected
           }
         }}
         title="Моё местоположение"
+
         style={{
           position: 'absolute',
           bottom: 145, right: 10,
@@ -459,11 +460,11 @@ export default function MapView({ profile, route, theme, onThemeToggle, selected
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}
       >
-        📍
+        🎯
       </button>
 
-      {/* ── Кнопка темы — top right ── */}
-      {onThemeToggle && (
+      {/* ── Кнопка темы — top right (скрыта для волонтёра на мобильном — там уже есть в шапке) ── */}
+      {onThemeToggle && !isVolunteer && (
         <button
           onClick={onThemeToggle}
           title="Сменить тему"

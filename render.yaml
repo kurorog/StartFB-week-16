@@ -1,0 +1,54 @@
+services:
+  # ── FastAPI Backend ──────────────────────────────────────
+  - type: web
+    name: dostupny-gorod-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: false
+      - key: DATABASE_URL
+        sync: false          # укажи вручную в Render dashboard
+      - key: REDIS_URL
+        sync: false          # укажи вручную в Render dashboard
+      - key: SECRET_KEY
+        generateValue: true  # Render сгенерирует автоматически
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false          # укажи после деплоя фронтенда на Vercel
+      - key: ADMIN_EMAIL
+        value: admin@dostupny-gorod.ru
+      - key: ADMIN_PASSWORD
+        sync: false          # укажи вручную
+
+  # ── Celery Worker ────────────────────────────────────────
+  - type: worker
+    name: dostupny-gorod-celery
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    startCommand: celery -A app.core.celery_app worker --loglevel=info --concurrency=1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SECRET_KEY
+        fromService:
+          name: dostupny-gorod-api
+          type: web
+          envVarKey: SECRET_KEY
+      - key: JWT_SECRET
+        fromService:
+          name: dostupny-gorod-api
+          type: web
+          envVarKey: JWT_SECRET
