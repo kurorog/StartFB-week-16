@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%; width: 100%; overflow: hidden;
+  font-family: 'Inter', 'Golos Text', system-ui, sans-serif;
+  background: #F0F2F5;
+  color: #0D1117;
+}
+
+/* Leaflet popups */
+.leaflet-popup-content-wrapper {
+  background: #FFFFFF !important;
+  color: #0D1117 !important;
+  border: 1.5px solid #DDE1EA !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.12) !important;
+}
+.leaflet-popup-tip { background: #FFFFFF !important; }
